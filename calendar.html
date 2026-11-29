@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GroupSync - Calendar</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/calendar.css" />
+
+    <script src="js/app.js" defer></script>
+    <script src="js/calendar.js" defer></script>
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
+    <header class="header">
+      <div class="header-container">
+        <a href="index.html" class="logo">GroupSync</a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="calendar.html" class="active" aria-current="page"
+            >Calendar</a
+          >
+          <a href="groups.html">Groups</a>
+        </nav>
+
+        <div class="profile">Sarah</div>
+      </div>
+    </header>
+
+    <main class="container" id="main-content">
+      <section class="welcome-section">
+        <h1>Meeting Calendar</h1>
+        <p>View and manage your upcoming group meetings.</p>
+      </section>
+
+      <section class="calendar-section">
+        <div class="section-heading">
+          <h2>Your Calendar</h2>
+
+          <button class="primary-btn" id="add-meeting-btn">
+            + Schedule Meeting
+          </button>
+        </div>
+
+        <div class="calendar-card">
+          <div class="calendar-toolbar">
+            <button
+              class="secondary-btn"
+              id="prev-month"
+              aria-label="Previous month"
+            >
+              &#8592;
+            </button>
+
+            <h2 id="current-month" aria-live="polite"></h2>
+
+            <button
+              class="secondary-btn"
+              id="next-month"
+              aria-label="Next month"
+            >
+              &#8594;
+            </button>
+          </div>
+
+          <button class="secondary-btn" id="today-btn">Today</button>
+
+          <div class="calendar-weekdays">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+          </div>
+
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+      </section>
+
+      <section class="meetings-section">
+        <div class="section-heading">
+          <h2>Scheduled Meetings</h2>
+        </div>
+
+        <div id="calendar-meetings"></div>
+      </section>
+    </main>
+
+    <dialog id="meeting-dialog" aria-labelledby="meeting-dialog-title">
+      <form id="meeting-form">
+        <h2 id="meeting-dialog-title">Schedule a Meeting</h2>
+
+        <label for="meeting-title">Meeting Title</label>
+        <input
+          type="text"
+          id="meeting-title"
+          placeholder="Enter meeting title"
+          required
+        />
+
+        <label for="meeting-group">Select Group</label>
+        <select id="meeting-group" required>
+          <option value="">Choose a group</option>
+        </select>
+
+        <label for="meeting-date">Date</label>
+        <input type="date" id="meeting-date" required />
+
+        <label for="meeting-time">Time</label>
+        <input type="time" id="meeting-time" required />
+
+        <label for="meeting-location">Location</label>
+        <input
+          type="text"
+          id="meeting-location"
+          placeholder="Enter meeting location"
+          required
+        />
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" id="cancel-meeting-btn">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn">Save Meeting</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="footer">
+      <p>GroupSync &copy; 2026</p>
+    </footer>
+  </body>
+</html>
