@@ -1,0 +1,166 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GroupSync | Availability</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/availability.css" />
+
+    <script src="js/app.js" defer></script>
+    <script src="js/availability.js" defer></script>
+  </head>
+  <body>
+    <!--
+        Project: GroupSync
+        Team Members: Biplov Parajuli, Yesennia Curtiss,
+                      David Iglesias, Aashish Neupane
+        Semester: Fall 2026
+    -->
+
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
+    <header class="header">
+      <div class="header-container">
+        <a href="index.html" class="logo">GroupSync</a>
+
+        <nav aria-label="Main navigation">
+          <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="calendar.html">Calendar</a></li>
+            <li><a href="groups.html">Groups</a></li>
+          </ul>
+        </nav>
+
+        <div class="profile" aria-label="Sarah's profile">S</div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container availability-page">
+      <section class="welcome-section">
+        <a id="back-link" href="groups.html" class="back-link">
+          &larr; Back to Group
+        </a>
+
+        <h1>Group Availability</h1>
+
+        <p id="availability-group-name"></p>
+
+        <p>Share your availability and find a meeting time.</p>
+      </section>
+
+      <p id="availability-error" class="empty-state" role="alert" hidden>
+        Group not found. Please return to the Groups page.
+      </p>
+
+      <div id="availability-content" hidden>
+        <section class="availability-card">
+          <h2 id="form-heading">Add Availability</h2>
+
+          <form id="availability-form">
+            <div class="availability-form-grid">
+              <div class="availability-field">
+                <label for="member-select">Group Member</label>
+
+                <select id="member-select" required>
+                  <option value="">Select a member</option>
+                </select>
+              </div>
+
+              <div class="availability-field">
+                <label for="available-date">Available Date</label>
+
+                <input type="date" id="available-date" required />
+              </div>
+
+              <div class="availability-field">
+                <label for="start-time">Start Time</label>
+
+                <input type="time" id="start-time" required />
+              </div>
+
+              <div class="availability-field">
+                <label for="end-time">End Time</label>
+
+                <input type="time" id="end-time" required />
+              </div>
+            </div>
+
+            <div class="availability-actions">
+              <button
+                type="submit"
+                id="save-availability"
+                class="primary-btn"
+              >
+                + Add Availability
+              </button>
+
+              <button
+                type="button"
+                id="cancel-edit"
+                class="secondary-btn"
+                hidden
+              >
+                Cancel Edit
+              </button>
+            </div>
+
+            <p id="form-message" role="status"></p>
+          </form>
+        </section>
+
+        <section class="availability-card">
+          <h2>Team Availability</h2>
+
+          <p>View when your group members are available.</p>
+
+          <div id="member-summary" class="member-summary"></div>
+
+          <div class="availability-table-wrapper">
+            <table class="availability-table">
+              <caption class="availability-caption">
+                Group members' availability
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Member</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Start Time</th>
+                  <th scope="col">End Time</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="availability-list"></tbody>
+            </table>
+          </div>
+
+          <p id="no-availability" class="empty-state" hidden>
+            No availability has been added yet.
+          </p>
+        </section>
+
+        <section class="availability-card">
+          <h2>Suggested Meeting Times</h2>
+
+          <p>Find meeting times based on group members' availability.</p>
+
+          <div id="suggestions-list" aria-live="polite"></div>
+
+          <div class="availability-actions">
+            <a id="create-poll-link" href="polls.html" class="primary-btn">
+              View Scheduling Polls
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>&copy; 2026 GroupSync. Built for student collaboration.</p>
+    </footer>
+  </body>
+</html>
