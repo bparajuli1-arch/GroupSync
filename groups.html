@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GroupSync | Groups</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/groups.css" />
+
+    <script src="js/app.js" defer></script>
+    <script src="js/groups.js" defer></script>
+  </head>
+  <body>
+    <!--
+        Project: GroupSync
+        Team Members: Biplov Parajuli, Yesennia Curtiss,
+                      David Iglesias, Aashish Neupane
+        Semester: Fall 2026
+    -->
+
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
+    <header class="header">
+      <div class="header-container">
+        <a href="index.html" class="logo">GroupSync</a>
+
+        <nav aria-label="Main navigation">
+          <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="calendar.html">Calendar</a></li>
+            <li>
+              <a href="groups.html" aria-current="page"> Groups </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="profile" aria-label="Sarah's profile">S</div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <section class="welcome-section">
+        <h1>My Groups</h1>
+        <p>View your groups and manage your team members.</p>
+      </section>
+
+      <section class="group-selector">
+        <label for="group-select">Select a Group</label>
+        <select id="group-select">
+          <option value="">Choose a group</option>
+        </select>
+      </section>
+
+      <p id="group-empty" class="empty-state" hidden>
+        No group selected. Create a group from the dashboard.
+      </p>
+
+      <div id="group-details" hidden>
+        <section class="group-overview">
+          <h2 id="selected-group-name"></h2>
+
+          <p id="selected-group-description"></p>
+
+          <p id="selected-member-count"></p>
+        </section>
+
+        <section class="group-features">
+          <h2>Group Workspace</h2>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Availability</h3>
+              <p>Share your availability and find a meeting time.</p>
+              <a
+                id="availability-link"
+                href="availability.html"
+                class="primary-btn"
+              >
+                View Availability
+              </a>
+            </article>
+
+            <article class="feature-card">
+              <h3>Scheduling Polls</h3>
+              <p>Create polls and vote on meeting times.</p>
+              <a id="polls-link" href="polls.html" class="primary-btn">
+                View Polls
+              </a>
+            </article>
+
+            <article class="feature-card">
+              <h3>Group Tasks</h3>
+              <p>Organize assignments and track progress.</p>
+              <a id="tasks-link" href="tasks.html" class="primary-btn">
+                View Tasks
+              </a>
+            </article>
+          </div>
+        </section>
+
+        <section class="members-section">
+          <div class="section-heading">
+            <h2>Group Members</h2>
+
+            <button type="button" id="add-member-btn" class="primary-btn">
+              + Add Member
+            </button>
+          </div>
+
+          <div id="members-list"></div>
+        </section>
+
+        <section class="group-settings">
+          <h2>Group Settings</h2>
+
+          <button type="button" id="delete-group-btn" class="danger-btn">
+            Delete Group
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="member-dialog">
+      <form id="add-member-form">
+        <h2>Add Group Member</h2>
+
+        <label for="member-name">Member Name</label>
+
+        <input
+          type="text"
+          id="member-name"
+          placeholder="Enter member name"
+          maxlength="80"
+          required
+        />
+
+        <div class="dialog-actions">
+          <button type="button" id="cancel-member-btn" class="secondary-btn">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn">Add Member</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="footer">
+      <p>&copy; 2026 GroupSync. Built for student collaboration.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+/* Group Management Page */
+
+.group-selector {
+  margin-bottom: 24px;
+}
+
+.group-selector label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.group-selector select {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+}
+
+.group-overview,
+.members-section,
+.group-settings {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow);
+}
+
+.group-overview h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.group-overview p {
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+#selected-member-count {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.group-features {
+  margin-bottom: 28px;
+}
+
+.group-features h2 {
+  margin-bottom: 16px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.feature-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-card p {
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.feature-card .primary-btn {
+  margin-top: auto;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.member-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.member-info {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.member-info p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.group-settings h2 {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .group-overview,
+  .members-section,
+  .group-settings {
+    padding: 18px;
+  }
+}
