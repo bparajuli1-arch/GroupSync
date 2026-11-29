@@ -1,2 +1,55 @@
 # GroupSync
-A collaborative scheduling and project management application for college students.
+A collaborative scheduling and project management web application built for college students to coordinate group projects, track tasks, and find common meeting times
+
+## Team Members
+Biplov Parajuli
+Yessenia Curtiss
+Aashish Neupane
+David Iglesias
+
+Fall 2026 
+
+## Project Overview
+Coordinating schedules with busy college classes and extracurriculars is a tough experience.
+GroupSync gives students a single place to create project groups, share availability times,
+and keep track of upcoming deadlines and meetings.
+
+## Features and Pages
+**Dashboard (`index.html`)** An overview of your active groups, upcoming meetings and pending tasks. Also where you can create a new project.
+
+**Meeting Calendar (`calendar.html`):** Interactive monthly calendar view to schedule new meetings with specific dates, times, and locations, or delete past/canceled one.
+
+**Group Management (`groups.html`):** Manage team rosters by adding or removing members and access group-specific workspaces.
+
+**Availability Tracker (`availability.html`):** Group members can input their free date and time windows to help the team identify overlapping times to meet.
+
+**Scheduling Polls (`polls.html`):** Group members can create polls to try to vote on a meeting time that works for everyone. Solves the need
+of throwing options in the air until one finally lands.
+
+**Client-Side Data Storage:** Uses the browser's `localStorage` (`groupsync_data`) to save changes automatically to the device.
+
+
+## Project Structure
+GroupSync/
+    index.html          # Main dashboard view
+    calendar.html       # Monthly calendar & meeting scheduler
+    groups.html         # Group details, member list & workspace hub
+    availability.html   # Member availability submission & suggestions
+    polls.html          # Meeting time voting
+  
+    css/
+        availability.css 
+        calendar.css
+        groups.css
+        style.css     
+    js/
+        app.js          # Shared data store (localStorage) and dashboard logic
+        calendar.js     # Calendar grid generation
+        groups.js       # Group selection and member management
+        availability.js # Availability form. Also time matching
+    README.md           # This file. Documents important information for GroupSync
+
+
+## TODO before Final Submission
+[] Polish the interface more
+Any additional TODO items can be added
