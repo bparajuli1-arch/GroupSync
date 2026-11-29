@@ -1,0 +1,78 @@
+    <!--
+        Project: GroupSync
+        Team Members: Biplov Parajuli, Yesennia Curtiss,
+                      David Iglesias, Aashish Neupane
+        Semester: Fall 2026
+    -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scheduling Polls | GroupSync</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/polls.css">
+
+    <script src="js/app.js" defer></script>
+  <script src="js/polls.js" defer></script>
+</head>
+
+<body>
+  <header class="polls-header">
+    <a href="groups.html" class="back-link">← Back to Groups</a>
+    <h1>Scheduling Polls</h1>
+    <p>Find a time that works for everyone.</p>
+  </header>
+
+   <main class="polls-container">
+    <section class="polls-toolbar">
+         <div>
+        <label for="groupSelect">Choose a group</label>
+        <select id="groupSelect"></select>
+      </div>
+
+      <button id="createPollBtn" class="create-poll-btn">
+        + Create Poll
+      </button>
+    </section>
+
+     <section id="pollsList" class="polls-list">
+      <!-- Polls will appear here -->
+    </section>
+  </main>
+
+  <dialog id="pollDialog" class="poll-dialog">
+    <form id="pollForm">
+      <h2>Create a Scheduling Poll</h2>
+
+      <label for="pollQuestion">Poll question</label>
+      <input
+        type="text"
+        id="pollQuestion"
+        placeholder="When should we meet?"
+        required
+      >
+
+            <h3>Meeting options</h3>
+      <div id="pollOptions">
+        <input type="datetime-local" class="poll-option" required>
+        <input type="datetime-local" class="poll-option" required>
+      </div>
+
+      <button type="button" id="addOptionBtn" class="secondary-btn">
+        + Add another option
+      </button>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancelPollBtn" class="secondary-btn">
+          Cancel
+        </button>
+        <button type="submit" class="create-poll-btn">
+        Create Poll
+        </button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
