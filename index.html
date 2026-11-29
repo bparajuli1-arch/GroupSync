@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="GroupSync helps college students organize group projects, schedule meetings, and collaborate."
+    />
+    <title>GroupSync | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <!--
+        Project: GroupSync
+        Team Members: Biplov Parajuli, Yesennia Curtiss,
+                      David Iglesias, Aashish Neupane
+        Semester: Fall 2026
+    -->
+
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
+    <header class="header">
+      <div class="header-container">
+        <a href="index.html" class="logo">GroupSync</a>
+
+        <nav aria-label="Main navigation">
+          <ul class="nav-links">
+            <li>
+              <a href="index.html" aria-current="page"> Home </a>
+            </li>
+            <li><a href="calendar.html">Calendar</a></li>
+            <li><a href="groups.html">Groups</a></li>
+          </ul>
+        </nav>
+
+        <div class="profile" aria-label="Sarah's profile">S</div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <section class="welcome-section">
+        <h1>Hello, Sarah!</h1>
+        <p>Organize your groups, schedule meetings, and stay connected.</p>
+      </section>
+
+      <section class="dashboard-stats" aria-label="Dashboard summary">
+        <article class="stat-card">
+          <h2 id="group-count">0</h2>
+          <p>My Groups</p>
+        </article>
+
+        <article class="stat-card">
+          <h2 id="meeting-count">0</h2>
+          <p>Upcoming Meetings</p>
+        </article>
+
+        <article class="stat-card">
+          <h2 id="task-count">0</h2>
+          <p>Pending Tasks</p>
+        </article>
+      </section>
+
+      <section class="groups-section">
+        <div class="section-heading">
+          <h2>My Groups</h2>
+
+          <button type="button" id="create-group-btn" class="primary-btn">
+            + Create Group
+          </button>
+        </div>
+
+        <div id="groups-list" class="groups-list">
+          <!-- Groups will be displayed using JavaScript -->
+        </div>
+      </section>
+
+      <section class="meetings-section">
+        <div class="section-heading">
+          <h2>Upcoming Meetings</h2>
+
+          <a href="calendar.html" class="text-link"> View Calendar </a>
+        </div>
+
+        <div id="meetings-list" class="meetings-list">
+          <!-- Meetings will be displayed using JavaScript -->
+        </div>
+      </section>
+    </main>
+
+    <dialog id="group-dialog">
+      <form id="create-group-form">
+        <h2>Create a New Group</h2>
+
+        <label for="group-name">Group Name</label>
+        <input
+          type="text"
+          id="group-name"
+          placeholder="Enter group name"
+          maxlength="80"
+          required
+        />
+
+        <label for="group-description">Description</label>
+        <textarea
+          id="group-description"
+          placeholder="What is this group for?"
+          rows="4"
+        ></textarea>
+
+        <label for="group-members">Group Members</label>
+        <input type="text" id="group-members" placeholder="Ava, John, Jack" />
+
+        <p class="input-help">Separate member names with commas.</p>
+
+        <div class="dialog-actions">
+          <button type="button" id="cancel-group-btn" class="secondary-btn">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn">Create Group</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="footer">
+      <p>&copy; 2026 GroupSync. Built for student collaboration.</p>
+    </footer>
+  </body>
+</html>
