@@ -51,5 +51,10 @@ GroupSync/
 
 
 ## TODO before Final Submission
-[] Polish the interface more
-Any additional TODO items can be added
+[] Polish the interface's design more
+[] Ensure the full interface works as intended
+[] Check for useability on mobile devices and smaller screens
+[] Make sure keyboard navigation is functional
+[] Have others test the prototype interface
+[] Final bugtesting and fix any bugs found
+[] Publish the finished product
