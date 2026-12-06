@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, iniial-scale=1.0"/>
+        <title>GroupSync | Tasks</title>
+
+        <link rel="stylesheet" href="css/style.css"/>
+        <link rel="stylesheet" href="css/tasks.css"/>
+        <script src="js/app.js" defer></script>
+        <script src="js/tasks.js" defer></script>
+    </head>
+
+    <body>  
+    <!--
+        Project: GroupSync
+        Team Members: Biplov Parajuli, Yesennia Curtiss,
+        David Iglesias, Aashish Neupane
+    -->
+        <a href="#main-content" class="skip-link">Skip to main content</a>
+
+        <header class="header">
+            <div class="header-container">
+                <a href="index.html" class="logo">GroupSync</a>
+
+                <nav aria-label="Main Navigation">
+                  <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="calendar.html">Calendar</a></li>
+                    <li><a href="groups.html" aria-current="page">Groups</a></li>
+                  </ul>
+                </nav>
+
+                <div class="profile" aria-label="Sarah's profile">S</div>
+            </div>
+        </header>
+
+        <main id="main-content" class="container tasks-page">
+            <section class="welcome-section">
+                <a id="back-link" href="groups.html" class="back-link">
+                    &larr; Back to Group
+                </a>
+    
+                <h1>Group Tasks</h1>
+
+                <p id="tasks-error" class="empty-state" role="alert" >
+                    Group not found. Please return to the Groups page.
+                </p>
+            </section>
+
+            <div id="tasks-content" >
+                <section class="tasks-card">
+                    <h2>Add a Task</h2>
+
+                <form id="task-form">
+                    <div class="task-form-row">
+                        <label for="task-title">Task Title</label>
+                        <input type="text" id="task-title" placeholder="Enter your task..." maxlength="120" required/>
+                        <button type="submit" class="primary-btn">Add Task</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="tasks-card">
+                <div class="section-heading">
+                    <h2>Task List</h2>
+                    <p id="task-summary" aria-live="polite"></p>
+                    </div>
+
+                    <div id="tasks-list" class="tasks-list"></div>
+            </section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2026 GroupSync. Built for student collaboration.</p>
+        </footer>
+    </body>
+</html>
