@@ -43,8 +43,8 @@
     
                 <h1>Group Tasks</h1>
 
-                <p id="tasks-error" class="empty-state" role="alert" >
-                    Group not found. Please return to the Groups page.
+                <p id="tasks-error" class="empty-state" role="alert" hidden>
+                    A group was not found. Please return to Groups, then select View Tasks.
                 </p>
             </section>
 
@@ -68,6 +68,8 @@
                     </div>
 
                     <div id="tasks-list" class="tasks-list"></div>
+
+                    <p id="no-tasks" hidden>You have no tasks currently. You can add one above!</p>
             </section>
             </div>
         </main>
