@@ -1,0 +1,88 @@
+/* Group Tasks CSS */
+
+.tasks-page {
+  max-width: 800px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.tasks-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.tasks-card > h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.task-form-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.task-form-row input {
+  flex: 1;
+  margin-left: 10px;
+  margin-bottom: 0;
+}
+
+.task-form-row .primary-btn {
+  margin-left: 10px;
+}
+
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.task-label {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.task-item.completed .task-title-text {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+#task-summary,
+#no-tasks {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
