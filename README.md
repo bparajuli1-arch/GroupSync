@@ -279,10 +279,10 @@ Participant usability testing and its findings are documented separately in the 
 - [x] Add responsive layouts.
 - [x] Push the final application to GitHub.
 - [x] Publish the application through GitHub Pages.
-- [ ] Complete final end-to-end testing.
-- [ ] Complete participant usability testing documentation.
-- [ ] Add the final presentation video link.
-- [ ] Submit the final project documentation.
+- [X] Complete final end-to-end testing.
+- [X] Complete participant usability testing documentation.
+- [X] Add the final presentation video link.
+- [X] Submit the final project documentation.
 
 ---
 
