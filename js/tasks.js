@@ -13,6 +13,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const tasksList = document.getElementById("tasks-list");
   const taskSummary = document.getElementById("task-summary");
   const noTasks = document.getElementById("no-tasks");
+  const notification = document.getElementById('task-notification');
+  
+  let hideTimeout; //used for showNotification
 
   /* Loads the saved group sync data and then finds the group by its id */
   const data = loadData();
@@ -26,6 +29,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   tasksContent.hidden = false; //shows the tasks menu otherwise
+
+  /* Function to show a success notification when a task is added or removed */
+  function showNotification(message) {
+    clearTimeout(hideTimeout);
+
+    notification.textContent = message;
+    notification.hidden = false;
+
+    hideTimeout = setTimeout(() => {
+    notification.hidden = true; }, 3000); //notification goes away after 3 seconds
+  }
 
   /* Function to render the task list onto the page */
   function renderTasks() {
@@ -96,6 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentData.tasks = currentData.tasks.filter((t) => t.id !== taskId);
     saveData(currentData); //saves data
     renderTasks(); //re renders the list with changes
+    showNotification('Task succesfully removed.'); //shows confirmation notif
   }
   
   /* Handles adding tasks, listens for when the form is submitted */
@@ -115,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     saveData(currentData); //saves data
     taskForm.reset(); //clear input area after submission
     renderTasks(); //re renders the list with changes
+    showNotification('Task succesfully added.'); //shows confirmation notif
   });
 
   /* Runs the renders tasks function on page load */

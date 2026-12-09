@@ -2,7 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, iniial-scale=1.0"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <title>GroupSync | Tasks</title>
 
         <link rel="stylesheet" href="css/style.css"/>
@@ -36,6 +36,10 @@
         </header>
 
         <main id="main-content" class="container tasks-page">
+
+            <div id="task-notification" role="status" aria-live="polite" hidden>
+            </div>
+
             <section class="welcome-section">
                 <a id="back-link" href="groups.html" class="back-link">
                     &larr; Back to Group
@@ -60,7 +64,7 @@
                     </div>
                 </form>
             </section>
-
+            
             <section class="tasks-card">
                 <div class="section-heading">
                     <h2>Task List</h2>

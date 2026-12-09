@@ -86,3 +86,21 @@ input[type="checkbox"] {
   color: var(--text-secondary);
   font-size: 14px;
 }
+
+#task-notification {
+  background-color: var(--success);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 20px;
+  font-weight: bold;
+  padding: 12px;
+  padding-left: 30px;
+  padding-right: 30px;
+  box-shadow: var(--shadow);
+  position: fixed;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
