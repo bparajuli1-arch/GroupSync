@@ -1,3 +1,5 @@
+/* GroupSync - Meeting Calendar */
+
 /* Calendar Card */
 
 .calendar-card {
@@ -6,6 +8,7 @@
   border-radius: var(--radius);
   padding: 24px;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 /* Calendar Navigation */
@@ -26,6 +29,18 @@
 #today-btn {
   display: block;
   margin: 0 auto 20px;
+}
+
+.calendar-help {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+  padding: 4px;
 }
 
 /* Weekday Labels */
@@ -53,6 +68,7 @@
 
 .calendar-day {
   min-height: 100px;
+  min-width: 0;
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -89,20 +105,41 @@
   color: var(--primary-dark);
 }
 
-/* Meeting Inside Calendar */
+.today .day-number::after {
+  content: " Today";
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Interactive Meeting Inside Calendar */
 
 .calendar-event {
   display: block;
   width: 100%;
   background: var(--primary-light);
   color: var(--primary-dark);
+  border: none;
   border-left: 3px solid var(--primary);
   border-radius: 4px;
-  padding: 6px;
+  padding: 8px 6px;
   margin-top: 5px;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 500;
+  text-align: left;
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.calendar-event:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.calendar-event.past-event {
+  background: #f1f5f9;
+  color: #475569;
+  border-left-color: #94a3b8;
 }
 
 /* Scheduled Meetings Section */
@@ -110,6 +147,12 @@
 .meetings-section {
   margin-top: 32px;
   margin-bottom: 32px;
+}
+
+.meeting-count {
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 16px;
 }
 
 #calendar-meetings {
@@ -131,6 +174,8 @@
 
 .calendar-meeting-card .meeting-info {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .calendar-meeting-card h3 {
@@ -141,6 +186,39 @@
   color: var(--text-secondary);
   font-size: 14px;
   margin-bottom: 4px;
+}
+
+.calendar-meeting-card .meeting-date {
+  flex-shrink: 0;
+}
+
+/* Meeting Status */
+
+.meeting-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.meeting-status.upcoming {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.meeting-status.past {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Meeting Actions */
+
+.meeting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* Schedule Meeting Form */
@@ -154,6 +232,7 @@
   padding: 24px;
   margin: auto;
   box-shadow: var(--shadow);
+  box-sizing: border-box;
 }
 
 #meeting-dialog::backdrop {
@@ -178,22 +257,48 @@
 #meeting-form input,
 #meeting-form select {
   width: 100%;
+  min-width: 0;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--white);
   color: var(--text);
   font: inherit;
-}
-
-#meeting-form input:focus,
-#meeting-form select:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  box-sizing: border-box;
 }
 
 #meeting-form .dialog-actions {
   margin-top: 16px;
+}
+
+/* Error Feedback */
+
+.calendar-error:not(:empty) {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.calendar-error:empty {
+  margin: 0;
+  padding: 0;
+}
+
+/* Accessibility */
+
+.calendar-page button:focus-visible,
+.calendar-page a:focus-visible,
+.calendar-scroll:focus-visible,
+#meeting-form input:focus-visible,
+#meeting-form select:focus-visible,
+#meeting-form button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }
 
 /* Responsive Design */
@@ -204,12 +309,12 @@
   }
 
   .calendar-grid {
-    gap: 3px;
+    gap: 4px;
   }
 
   .calendar-day {
     min-height: 75px;
-    padding: 5px;
+    padding: 6px;
   }
 
   .calendar-weekdays div {
@@ -221,25 +326,47 @@
   }
 
   .calendar-event {
-    font-size: 10px;
-    padding: 3px;
+    font-size: 12px;
+    padding: 5px;
+  }
+
+  .calendar-grid,
+  .calendar-weekdays {
+    min-width: 560px;
+  }
+
+  .calendar-section .section-heading {
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }
 
 @media (max-width: 480px) {
   .calendar-day {
-    min-height: 60px;
+    min-height: 70px;
   }
 
   .calendar-meeting-card {
     flex-wrap: wrap;
   }
 
-  .calendar-meeting-card .danger-btn {
+  .meeting-actions {
     width: 100%;
+  }
+
+  .meeting-actions button {
+    flex: 1;
   }
 
   .day-number {
     font-size: 12px;
+  }
+
+  #meeting-dialog {
+    padding: 18px;
+  }
+
+  #meeting-form .dialog-actions {
+    flex-wrap: wrap;
   }
 }

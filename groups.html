@@ -19,7 +19,7 @@
         Semester: Fall 2026
     -->
 
-    <a href="#main-content" class="skip-link"> Skip to main content </a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <header class="header">
       <div class="header-container">
@@ -30,7 +30,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="calendar.html">Calendar</a></li>
             <li>
-              <a href="groups.html" aria-current="page"> Groups </a>
+              <a href="groups.html" aria-current="page">Groups</a>
             </li>
           </ul>
         </nav>
@@ -45,6 +45,13 @@
         <p>View your groups and manage your team members.</p>
       </section>
 
+      <div
+        id="success-message"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
       <section class="group-selector">
         <label for="group-select">Select a Group</label>
         <select id="group-select">
@@ -53,7 +60,8 @@
       </section>
 
       <p id="group-empty" class="empty-state" hidden>
-        No group selected. Create a group from the dashboard.
+        No group selected. Choose an existing group or
+        <a href="index.html">create a group from the dashboard.</a>
       </p>
 
       <div id="group-details" hidden>
@@ -72,6 +80,7 @@
             <article class="feature-card">
               <h3>Availability</h3>
               <p>Share your availability and find a meeting time.</p>
+
               <a
                 id="availability-link"
                 href="availability.html"
@@ -84,6 +93,7 @@
             <article class="feature-card">
               <h3>Scheduling Polls</h3>
               <p>Create polls and vote on meeting times.</p>
+
               <a id="polls-link" href="polls.html" class="primary-btn">
                 View Polls
               </a>
@@ -92,6 +102,7 @@
             <article class="feature-card">
               <h3>Group Tasks</h3>
               <p>Organize assignments and track progress.</p>
+
               <a id="tasks-link" href="tasks.html" class="primary-btn">
                 View Tasks
               </a>
@@ -114,16 +125,26 @@
         <section class="group-settings">
           <h2>Group Settings</h2>
 
-          <button type="button" id="delete-group-btn" class="danger-btn">
+          <p id="delete-group-help" class="delete-group-help">
+            Deleting this group will also remove its meetings, tasks,
+            availability information, and polls. This action cannot be undone.
+          </p>
+
+          <button
+            type="button"
+            id="delete-group-btn"
+            class="danger-btn"
+            aria-describedby="delete-group-help"
+          >
             Delete Group
           </button>
         </section>
       </div>
     </main>
 
-    <dialog id="member-dialog">
+    <dialog id="member-dialog" aria-labelledby="member-dialog-title">
       <form id="add-member-form">
-        <h2>Add Group Member</h2>
+        <h2 id="member-dialog-title">Add Group Member</h2>
 
         <label for="member-name">Member Name</label>
 

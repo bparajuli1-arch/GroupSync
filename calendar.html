@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GroupSync - Calendar</title>
+    <title>GroupSync | Calendar</title>
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/calendar.css" />
@@ -13,35 +13,53 @@
   </head>
 
   <body>
+    <!--
+      Project: GroupSync
+      Team Members: Biplov Parajuli, Yesennia Curtiss,
+                    David Iglesias, Aashish Neupane
+      Semester: Fall 2026
+    -->
+
     <a href="#main-content" class="skip-link"> Skip to main content </a>
 
     <header class="header">
       <div class="header-container">
         <a href="index.html" class="logo">GroupSync</a>
 
-        <nav class="nav-links" aria-label="Main navigation">
-          <a href="index.html">Home</a>
-          <a href="calendar.html" class="active" aria-current="page"
-            >Calendar</a
-          >
-          <a href="groups.html">Groups</a>
+        <nav aria-label="Main navigation">
+          <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li>
+              <a href="calendar.html" aria-current="page">Calendar</a>
+            </li>
+            <li><a href="groups.html">Groups</a></li>
+          </ul>
         </nav>
 
-        <div class="profile">Sarah</div>
+        <div class="profile" aria-label="Sarah's profile">S</div>
       </div>
     </header>
 
-    <main class="container" id="main-content">
+    <main class="container calendar-page" id="main-content">
       <section class="welcome-section">
         <h1>Meeting Calendar</h1>
-        <p>View and manage your upcoming group meetings.</p>
+        <p>View and manage your group meetings.</p>
       </section>
+
+      <div
+        id="success-message"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <p id="calendar-error" class="calendar-error" role="alert"></p>
 
       <section class="calendar-section">
         <div class="section-heading">
           <h2>Your Calendar</h2>
 
-          <button class="primary-btn" id="add-meeting-btn">
+          <button type="button" class="primary-btn" id="add-meeting-btn">
             + Schedule Meeting
           </button>
         </div>
@@ -49,6 +67,7 @@
         <div class="calendar-card">
           <div class="calendar-toolbar">
             <button
+              type="button"
               class="secondary-btn"
               id="prev-month"
               aria-label="Previous month"
@@ -59,6 +78,7 @@
             <h2 id="current-month" aria-live="polite"></h2>
 
             <button
+              type="button"
               class="secondary-btn"
               id="next-month"
               aria-label="Next month"
@@ -67,19 +87,32 @@
             </button>
           </div>
 
-          <button class="secondary-btn" id="today-btn">Today</button>
+          <button type="button" class="secondary-btn" id="today-btn">
+            Today
+          </button>
 
-          <div class="calendar-weekdays">
-            <div>Sun</div>
-            <div>Mon</div>
-            <div>Tue</div>
-            <div>Wed</div>
-            <div>Thu</div>
-            <div>Fri</div>
-            <div>Sat</div>
+          <p class="calendar-help">
+            Select a scheduled meeting to edit its details.
+          </p>
+
+          <div
+            class="calendar-scroll"
+            role="region"
+            aria-label="Monthly calendar"
+            tabindex="0"
+          >
+            <div class="calendar-weekdays" aria-hidden="true">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+
+            <div class="calendar-grid" id="calendar-grid"></div>
           </div>
-
-          <div class="calendar-grid" id="calendar-grid"></div>
         </div>
       </section>
 
@@ -87,6 +120,8 @@
         <div class="section-heading">
           <h2>Scheduled Meetings</h2>
         </div>
+
+        <p id="meeting-count" class="meeting-count" role="status"></p>
 
         <div id="calendar-meetings"></div>
       </section>
@@ -97,14 +132,17 @@
         <h2 id="meeting-dialog-title">Schedule a Meeting</h2>
 
         <label for="meeting-title">Meeting Title</label>
+
         <input
           type="text"
           id="meeting-title"
           placeholder="Enter meeting title"
+          maxlength="100"
           required
         />
 
         <label for="meeting-group">Select Group</label>
+
         <select id="meeting-group" required>
           <option value="">Choose a group</option>
         </select>
@@ -116,25 +154,33 @@
         <input type="time" id="meeting-time" required />
 
         <label for="meeting-location">Location</label>
+
         <input
           type="text"
           id="meeting-location"
           placeholder="Enter meeting location"
+          maxlength="150"
           required
         />
+
+        <p class="calendar-help">Choose a future meeting date and time.</p>
+
+        <p id="meeting-form-message" class="calendar-error" role="alert"></p>
 
         <div class="dialog-actions">
           <button type="button" class="secondary-btn" id="cancel-meeting-btn">
             Cancel
           </button>
 
-          <button type="submit" class="primary-btn">Save Meeting</button>
+          <button type="submit" class="primary-btn" id="save-meeting-btn">
+            Save Meeting
+          </button>
         </div>
       </form>
     </dialog>
 
     <footer class="footer">
-      <p>GroupSync &copy; 2026</p>
+      <p>&copy; 2026 GroupSync. Built for student collaboration.</p>
     </footer>
   </body>
 </html>

@@ -614,3 +614,233 @@ form select:focus {
     animation: none !important;
   }
 }
+
+/* Success feedback message */
+
+.success-message {
+  background-color: #e8f5e9;
+  color: #166534;
+  border: 1px solid #86c997;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Remove visual spacing when there is no message */
+
+.success-message:empty {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+/* =========================
+   Final Accessibility and
+   Responsiveness Improvements
+========================= */
+
+:root {
+  --text-secondary: #475569;
+  --input-border: #64748b;
+}
+
+/* Prevent sticky header from covering focused content */
+
+html {
+  scroll-padding-top: 110px;
+}
+
+/* Ensure hidden elements remain hidden */
+
+[hidden] {
+  display: none !important;
+}
+
+/* Improve text link recognition */
+
+.text-link,
+.back-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Improve keyboard focus visibility */
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Improve form control visibility */
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  border-color: var(--input-border);
+  max-width: 100%;
+  min-width: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+/* Consistent selection controls */
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Disabled button feedback */
+
+button:disabled {
+  background-color: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* Consistent button sizes */
+
+.primary-btn,
+.secondary-btn,
+.danger-btn,
+.create-poll-btn,
+.vote-btn {
+  min-height: 44px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Prevent long content from breaking layouts */
+
+.group-card,
+.stat-card,
+.meeting-info,
+.calendar-meeting-card,
+.poll-card,
+.task-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Flexible grid columns */
+
+.dashboard-stats,
+.groups-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Flexible section headings and dialog buttons */
+
+.section-heading,
+.dialog-actions {
+  flex-wrap: wrap;
+}
+
+/* Improved dialog sizing */
+
+dialog {
+  max-width: calc(100% - 24px);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+/* Visible current navigation state */
+
+.nav-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Tablet layout */
+
+@media (max-width: 900px) {
+  .groups-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  html {
+    scroll-padding-top: 20px;
+  }
+
+  .header {
+    position: static;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+
+  .nav-links a {
+    min-height: 44px;
+  }
+
+  .groups-list {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-actions {
+    flex-direction: column;
+  }
+
+  .dialog-actions button {
+    width: 100%;
+  }
+
+  .meeting-card {
+    flex-wrap: wrap;
+  }
+
+  .success-message {
+    font-size: 14px;
+  }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 400px) {
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .welcome-section h1 {
+    font-size: 26px;
+  }
+
+  .section-heading > button {
+    width: 100%;
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

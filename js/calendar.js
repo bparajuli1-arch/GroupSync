@@ -1,5 +1,8 @@
+// GroupSync - Meeting Calendar
+
 document.addEventListener("DOMContentLoaded", () => {
   let currentDate = new Date();
+  let editingMeetingId = null;
 
   const calendarGrid = document.getElementById("calendar-grid");
   const currentMonth = document.getElementById("current-month");
@@ -8,6 +11,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const meetingDialog = document.getElementById("meeting-dialog");
   const meetingForm = document.getElementById("meeting-form");
   const meetingGroup = document.getElementById("meeting-group");
+
+  const titleInput = document.getElementById("meeting-title");
+  const dateInput = document.getElementById("meeting-date");
+  const timeInput = document.getElementById("meeting-time");
+  const locationInput = document.getElementById("meeting-location");
+
+  const dialogTitle = document.getElementById("meeting-dialog-title");
+  const saveButton = document.getElementById("save-meeting-btn");
+  const addMeetingButton = document.getElementById("add-meeting-btn");
+
+  const successMessage = document.getElementById("success-message");
+  const calendarError = document.getElementById("calendar-error");
+  const formMessage = document.getElementById("meeting-form-message");
 
   // Format date as YYYY-MM-DD
   function formatDate(date) {
@@ -28,11 +44,47 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${hour % 12 || 12}:${minutes} ${period}`;
   }
 
+  // Convert date to readable format
+  function readableDate(date) {
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  // Check whether a meeting is in the past
+  function isPastMeeting(meeting) {
+    return new Date(`${meeting.date}T${meeting.time}`) < new Date();
+  }
+
+  // Display success feedback
+  function showSuccess(message) {
+    calendarError.textContent = "";
+    formMessage.textContent = "";
+
+    successMessage.textContent = message;
+  }
+
+  // Display page-level error
+  function showPageError(message) {
+    successMessage.textContent = "";
+
+    calendarError.textContent = message;
+  }
+
+  // Clear feedback
+  function clearMessages() {
+    successMessage.textContent = "";
+    calendarError.textContent = "";
+    formMessage.textContent = "";
+  }
+
   // Display calendar
   function renderCalendar() {
     const data = loadData();
 
-    calendarGrid.innerHTML = "";
+    calendarGrid.replaceChildren();
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
@@ -51,6 +103,8 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let i = 0; i < firstDay; i++) {
       const emptyCell = createElement("div", "calendar-day empty-day");
 
+      emptyCell.setAttribute("aria-hidden", "true");
+
       calendarGrid.appendChild(emptyCell);
     }
 
@@ -67,6 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const dayNumber = createElement("span", "day-number", String(day));
 
+      dayNumber.setAttribute(
+        "aria-label",
+        readableDate(date) + (date === today ? ", Today" : ""),
+      );
+
       dayCell.appendChild(dayNumber);
 
       // Find meetings scheduled for this date
@@ -76,10 +135,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
       dayMeetings.forEach((meeting) => {
         const event = createElement(
-          "div",
+          "button",
           "calendar-event",
           `${formatTime(meeting.time)} - ${meeting.title}`,
         );
+
+        event.type = "button";
+
+        event.setAttribute(
+          "aria-label",
+          `Edit ${meeting.title}, ${readableDate(meeting.date)}, ` +
+            `${formatTime(meeting.time)}`,
+        );
+
+        if (isPastMeeting(meeting)) {
+          event.classList.add("past-event");
+        }
+
+        event.addEventListener("click", () => {
+          editMeeting(meeting.id);
+        });
 
         dayCell.appendChild(event);
       });
@@ -91,7 +166,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const remainingCells = (7 - ((firstDay + totalDays) % 7)) % 7;
 
     for (let i = 0; i < remainingCells; i++) {
-      calendarGrid.appendChild(createElement("div", "calendar-day empty-day"));
+      const emptyCell = createElement("div", "calendar-day empty-day");
+
+      emptyCell.setAttribute("aria-hidden", "true");
+
+      calendarGrid.appendChild(emptyCell);
     }
   }
 
@@ -99,11 +178,18 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderMeetings() {
     const data = loadData();
 
-    meetingsList.innerHTML = "";
+    meetingsList.replaceChildren();
 
     const meetings = [...data.meetings].sort((a, b) =>
       `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`),
     );
+
+    const upcoming = meetings.filter((meeting) => !isPastMeeting(meeting));
+
+    const past = meetings.filter(isPastMeeting);
+
+    document.getElementById("meeting-count").textContent =
+      `${upcoming.length} upcoming | ${past.length} past meetings`;
 
     if (meetings.length === 0) {
       meetingsList.appendChild(
@@ -113,14 +199,19 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    meetings.forEach((meeting) => {
+    // Show upcoming meetings first
+    const orderedMeetings = [...upcoming, ...past.reverse()];
+
+    orderedMeetings.forEach((meeting) => {
       const group = data.groups.find((group) => group.id === meeting.groupId);
 
       const date = new Date(`${meeting.date}T00:00:00`);
 
-      const card = createElement("div", "calendar-meeting-card");
+      const card = createElement("article", "calendar-meeting-card");
 
       const dateBox = createElement("div", "meeting-date");
+
+      dateBox.setAttribute("aria-hidden", "true");
 
       const monthLabel = createElement(
         "span",
@@ -147,19 +238,41 @@ document.addEventListener("DOMContentLoaded", () => {
       const groupName = createElement(
         "p",
         "",
-        group ? group.name : "Unknown Group",
+        `Group: ${group ? group.name : "Unknown Group"}`,
       );
 
       const meetingTime = createElement(
         "p",
         "",
-        `${date.toLocaleDateString("en-US")} at ${formatTime(meeting.time)}`,
+        `${readableDate(meeting.date)} at ${formatTime(meeting.time)}`,
       );
 
       const location = createElement("p", "", `Location: ${meeting.location}`);
 
-      info.append(title, groupName, meetingTime, location);
+      const pastMeeting = isPastMeeting(meeting);
 
+      const status = createElement(
+        "span",
+        pastMeeting ? "meeting-status past" : "meeting-status upcoming",
+        pastMeeting ? "Past meeting" : "Upcoming",
+      );
+
+      info.append(title, groupName, meetingTime, location, status);
+
+      const actions = createElement("div", "meeting-actions");
+
+      // Edit meeting button
+      const editButton = createElement("button", "secondary-btn", "Edit");
+
+      editButton.type = "button";
+
+      editButton.setAttribute("aria-label", `Edit ${meeting.title}`);
+
+      editButton.addEventListener("click", () => {
+        editMeeting(meeting.id);
+      });
+
+      // Delete meeting button
       const deleteButton = createElement("button", "danger-btn", "Delete");
 
       deleteButton.type = "button";
@@ -170,7 +283,9 @@ document.addEventListener("DOMContentLoaded", () => {
         deleteMeeting(meeting.id);
       });
 
-      card.append(dateBox, info, deleteButton);
+      actions.append(editButton, deleteButton);
+
+      card.append(dateBox, info, actions);
 
       meetingsList.appendChild(card);
     });
@@ -180,108 +295,260 @@ document.addEventListener("DOMContentLoaded", () => {
   function populateGroups() {
     const data = loadData();
 
-    meetingGroup.innerHTML = '<option value="">Choose a group</option>';
+    meetingGroup.replaceChildren();
+
+    meetingGroup.appendChild(new Option("Choose a group", ""));
 
     data.groups.forEach((group) => {
-      const option = document.createElement("option");
-
-      option.value = group.id;
-      option.textContent = group.name;
-
-      meetingGroup.appendChild(option);
+      meetingGroup.appendChild(new Option(group.name, group.id));
     });
   }
 
-  // Open meeting form
-  document.getElementById("add-meeting-btn").addEventListener("click", () => {
-    const data = loadData();
-
-    if (data.groups.length === 0) {
-      alert("Please create a group first.");
-      return;
-    }
+  // Reset meeting form
+  function resetForm() {
+    editingMeetingId = null;
 
     meetingForm.reset();
 
+    formMessage.textContent = "";
+
+    dialogTitle.textContent = "Schedule a Meeting";
+    saveButton.textContent = "Save Meeting";
+
+    dateInput.min = formatDate(new Date());
+  }
+
+  // Open new meeting form
+  addMeetingButton.addEventListener("click", () => {
+    clearMessages();
+
+    const data = loadData();
+
+    if (data.groups.length === 0) {
+      showPageError("Please create a group before scheduling a meeting.");
+
+      return;
+    }
+
+    resetForm();
     populateGroups();
 
-    document.getElementById("meeting-date").value = formatDate(new Date());
+    dateInput.value = formatDate(new Date());
 
-    document.getElementById("meeting-date").min = formatDate(new Date());
+    // Preselect a group when provided through the URL
+    const requestedGroupId = new URLSearchParams(window.location.search).get(
+      "id",
+    );
+
+    if (
+      requestedGroupId &&
+      data.groups.some((group) => group.id === requestedGroupId)
+    ) {
+      meetingGroup.value = requestedGroupId;
+    }
 
     meetingDialog.showModal();
+
+    titleInput.focus();
   });
 
-  // Close meeting form
+  // Open existing meeting for editing
+  function editMeeting(meetingId) {
+    clearMessages();
+
+    const data = loadData();
+
+    const meeting = data.meetings.find((meeting) => meeting.id === meetingId);
+
+    if (!meeting) {
+      showPageError("This meeting no longer exists.");
+      renderCalendar();
+      renderMeetings();
+      return;
+    }
+
+    resetForm();
+    populateGroups();
+
+    editingMeetingId = meeting.id;
+
+    dialogTitle.textContent = "Edit Meeting";
+    saveButton.textContent = "Save Changes";
+
+    titleInput.value = meeting.title;
+    meetingGroup.value = meeting.groupId;
+    dateInput.value = meeting.date;
+    timeInput.value = meeting.time;
+    locationInput.value = meeting.location;
+
+    meetingDialog.showModal();
+
+    titleInput.focus();
+  }
+
+  // Cancel meeting form
   document
     .getElementById("cancel-meeting-btn")
     .addEventListener("click", () => {
       meetingDialog.close();
     });
 
-  // Save new meeting
+  // Reset the form whenever the dialog closes
+  meetingDialog.addEventListener("close", () => {
+    resetForm();
+  });
+
+  // Clear errors when users edit the form
+  meetingForm.addEventListener("input", () => {
+    formMessage.textContent = "";
+  });
+
+  // Create or update a meeting
   meetingForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
+    formMessage.textContent = "";
+
     const data = loadData();
 
-    const title = document.getElementById("meeting-title").value.trim();
-
+    const title = titleInput.value.trim();
     const groupId = meetingGroup.value;
+    const date = dateInput.value;
+    const time = timeInput.value;
+    const location = locationInput.value.trim();
 
-    const date = document.getElementById("meeting-date").value;
-
-    const time = document.getElementById("meeting-time").value;
-
-    const location = document.getElementById("meeting-location").value.trim();
-
+    // Validate required information
     if (!title || !groupId || !date || !time || !location) {
-      alert("Please complete all fields.");
+      formMessage.textContent = "Please complete all fields.";
       return;
     }
 
+    // Validate selected group
     if (!data.groups.some((group) => group.id === groupId)) {
-      alert("Please select a valid group.");
+      formMessage.textContent = "Please select a valid group.";
       return;
     }
 
-    if (new Date(`${date}T${time}`) < new Date()) {
-      alert("Please select a future meeting time.");
+    // Validate meeting date and time
+    const meetingDateTime = new Date(`${date}T${time}`);
+
+    if (
+      Number.isNaN(meetingDateTime.getTime()) ||
+      meetingDateTime <= new Date()
+    ) {
+      formMessage.textContent = "Please select a future meeting date and time.";
+
       return;
     }
 
-    const newMeeting = {
-      id: crypto.randomUUID(),
-      groupId: groupId,
-      title: title,
-      date: date,
-      time: time,
-      location: location,
-    };
+    // Prevent duplicate meetings
+    const duplicate = data.meetings.some(
+      (meeting) =>
+        meeting.id !== editingMeetingId &&
+        meeting.groupId === groupId &&
+        meeting.title.trim().toLowerCase() === title.toLowerCase() &&
+        meeting.date === date &&
+        meeting.time === time,
+    );
 
-    data.meetings.push(newMeeting);
+    if (duplicate) {
+      formMessage.textContent =
+        "A meeting with this title, group, date, and time already exists.";
+
+      return;
+    }
+
+    // Prevent two meetings for the same group at the same time
+    const conflict = data.meetings.some(
+      (meeting) =>
+        meeting.id !== editingMeetingId &&
+        meeting.groupId === groupId &&
+        meeting.date === date &&
+        meeting.time === time,
+    );
+
+    if (conflict) {
+      formMessage.textContent =
+        "This group already has a meeting scheduled at this time.";
+
+      return;
+    }
+
+    const wasEditing = editingMeetingId !== null;
+
+    if (wasEditing) {
+      // Update existing meeting
+      const meeting = data.meetings.find(
+        (meeting) => meeting.id === editingMeetingId,
+      );
+
+      if (!meeting) {
+        formMessage.textContent = "This meeting no longer exists.";
+
+        return;
+      }
+
+      meeting.title = title;
+      meeting.groupId = groupId;
+      meeting.date = date;
+      meeting.time = time;
+      meeting.location = location;
+    } else {
+      // Create new meeting
+      const newMeeting = {
+        id: crypto.randomUUID(),
+        groupId: groupId,
+        title: title,
+        date: date,
+        time: time,
+        location: location,
+      };
+
+      data.meetings.push(newMeeting);
+    }
 
     saveData(data);
 
     meetingDialog.close();
 
-    meetingForm.reset();
+    resetForm();
 
+    // Display the month containing the saved meeting
     currentDate = new Date(`${date}T00:00:00`);
 
     renderCalendar();
     renderMeetings();
+
+    showSuccess(
+      wasEditing
+        ? `Meeting "${title}" was updated successfully.`
+        : `Meeting "${title}" was scheduled successfully.`,
+    );
+
+    addMeetingButton.focus();
   });
 
   // Delete meeting
   function deleteMeeting(meetingId) {
-    const confirmed = confirm("Are you sure you want to delete this meeting?");
+    clearMessages();
+
+    const data = loadData();
+
+    const meeting = data.meetings.find((meeting) => meeting.id === meetingId);
+
+    if (!meeting) {
+      showPageError("This meeting no longer exists.");
+      return;
+    }
+
+    const confirmed = confirm(
+      `Are you sure you want to delete "${meeting.title}"?\n\n` +
+        "This action cannot be undone.",
+    );
 
     if (!confirmed) {
       return;
     }
-
-    const data = loadData();
 
     data.meetings = data.meetings.filter((meeting) => meeting.id !== meetingId);
 
@@ -289,6 +556,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderCalendar();
     renderMeetings();
+
+    showSuccess(`Meeting "${meeting.title}" was deleted successfully.`);
+
+    addMeetingButton.focus();
   }
 
   // Previous month

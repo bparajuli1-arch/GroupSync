@@ -1,3 +1,5 @@
+/* GroupSync - Availability Page */
+
 .back-link {
   display: inline-block;
   color: #4f46e5;
@@ -13,9 +15,11 @@
 #availability-group-name {
   color: #4f46e5;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 /* Availability sections */
+
 .availability-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -23,6 +27,7 @@
   padding: 24px;
   margin-bottom: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  min-width: 0;
 }
 
 .availability-card h2 {
@@ -32,9 +37,11 @@
 .availability-card p {
   color: #64748b;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 /* Availability form */
+
 .availability-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -46,6 +53,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .availability-field label {
@@ -55,6 +63,7 @@
 .availability-field input,
 .availability-field select {
   width: 100%;
+  min-width: 0;
   padding: 12px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -62,6 +71,11 @@
   color: #1e293b;
   font: inherit;
   box-sizing: border-box;
+}
+
+.availability-help {
+  margin-top: 12px;
+  font-size: 0.9rem;
 }
 
 .availability-actions {
@@ -72,21 +86,38 @@
 }
 
 /* Form feedback */
+
 #form-message {
   margin-top: 12px;
   font-weight: 600;
 }
 
-#form-message.success-message {
-  color: #166534;
+#form-message:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-#form-message.error-message,
+#form-message.error-message {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
 #availability-error {
   color: #b91c1c;
 }
 
 /* Member availability status */
+
+#submission-count {
+  margin-top: 12px;
+  color: #334155;
+  font-weight: 600;
+}
+
 .member-summary {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +131,8 @@
   background: #f1f5f9;
   color: #475569;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .member-status.submitted {
@@ -108,6 +141,7 @@
 }
 
 /* Availability table */
+
 .availability-table-wrapper {
   overflow-x: auto;
 }
@@ -134,6 +168,7 @@
 .availability-table td {
   padding: 14px;
   border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
 }
 
 .availability-table button {
@@ -142,10 +177,12 @@
 }
 
 /* Edit and remove buttons */
+
 .availability-edit-btn,
 .availability-delete-btn {
   border: none;
   padding: 8px 12px;
+  min-height: 40px;
   border-radius: 6px;
   font: inherit;
   font-weight: 600;
@@ -170,6 +207,7 @@
 }
 
 /* Suggested meeting times */
+
 .suggestion-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -211,7 +249,14 @@
   background: #16a34a;
 }
 
+.suggestion-card .full-availability-label {
+  color: #166534;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
 /* Accessibility */
+
 .availability-page [hidden] {
   display: none !important;
 }
@@ -219,12 +264,14 @@
 .availability-page input:focus-visible,
 .availability-page select:focus-visible,
 .availability-page button:focus-visible,
-.availability-page a:focus-visible {
+.availability-page a:focus-visible,
+.availability-table-wrapper:focus-visible {
   outline: 3px solid #4f46e5;
   outline-offset: 3px;
 }
 
 /* Responsive layout */
+
 @media (max-width: 650px) {
   .availability-form-grid {
     grid-template-columns: 1fr;

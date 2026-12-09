@@ -34,11 +34,13 @@
 .group-overview h2 {
   font-size: 28px;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 .group-overview p {
   color: var(--text-secondary);
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 #selected-member-count {
@@ -69,6 +71,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .feature-card p {
@@ -107,6 +110,7 @@
 
 .member-info {
   flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -119,6 +123,23 @@
   margin-bottom: 16px;
 }
 
+/* Explain the consequences of deleting a group */
+
+.delete-group-help {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+/* Visible keyboard focus */
+
+.group-selector select:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Responsive design */
+
 @media (max-width: 768px) {
   .feature-grid {
     grid-template-columns: 1fr;
@@ -128,5 +149,24 @@
   .members-section,
   .group-settings {
     padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .member-row {
+    flex-wrap: wrap;
+  }
+
+  .member-info {
+    flex-basis: calc(100% - 58px);
+  }
+
+  .member-row .danger-btn {
+    margin-left: 58px;
+  }
+
+  .members-section .section-heading {
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }

@@ -235,25 +235,50 @@ function renderDashboard() {
 function initializeGroupForm() {
   const dialog = document.getElementById("group-dialog");
   const form = document.getElementById("create-group-form");
+  const nameInput = document.getElementById("group-name");
+  const successMessage = document.getElementById("success-message");
 
+  // Open the group creation dialog
   document.getElementById("create-group-btn").addEventListener("click", () => {
+    successMessage.textContent = "";
+    nameInput.setCustomValidity("");
     dialog.showModal();
   });
 
+  // Close the dialog without creating a group
   document.getElementById("cancel-group-btn").addEventListener("click", () => {
+    form.reset();
+    nameInput.setCustomValidity("");
     dialog.close();
+  });
+
+  // Clear validation message when the user edits the name
+  nameInput.addEventListener("input", () => {
+    nameInput.setCustomValidity("");
   });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const nameInput = document.getElementById("group-name");
     const name = nameInput.value.trim();
 
+    // Prevent empty group names
     if (!name) {
       nameInput.setCustomValidity("Please enter a group name.");
       nameInput.reportValidity();
-      nameInput.setCustomValidity("");
+      return;
+    }
+
+    const data = loadData();
+
+    // Prevent duplicate group names
+    const duplicateGroup = data.groups.some(
+      (group) => group.name.trim().toLowerCase() === name.toLowerCase(),
+    );
+
+    if (duplicateGroup) {
+      nameInput.setCustomValidity("A group with this name already exists.");
+      nameInput.reportValidity();
       return;
     }
 
@@ -267,8 +292,21 @@ function initializeGroupForm() {
       .map((member) => member.trim())
       .filter((member) => member !== "");
 
-    const uniqueMembers = [...new Set(["Sarah", ...members])];
+    // Prevent duplicate member names regardless of capitalization
+    const uniqueMembers = ["Sarah"];
 
+    members.forEach((member) => {
+      const exists = uniqueMembers.some(
+        (existingMember) =>
+          existingMember.toLowerCase() === member.toLowerCase(),
+      );
+
+      if (!exists) {
+        uniqueMembers.push(member);
+      }
+    });
+
+    // Create the new group
     const newGroup = {
       id: crypto.randomUUID(),
       name: name,
@@ -276,15 +314,20 @@ function initializeGroupForm() {
       members: uniqueMembers,
     };
 
-    const data = loadData();
-
+    // Save the new group
     data.groups.push(newGroup);
     saveData(data);
 
+    // Reset and close the form
     form.reset();
+    nameInput.setCustomValidity("");
     dialog.close();
 
+    // Update the dashboard
     renderDashboard();
+
+    // Provide feedback after successful group creation
+    successMessage.textContent = `Group "${name}" created successfully!`;
   });
 }
 

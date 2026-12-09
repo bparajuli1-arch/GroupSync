@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -20,7 +19,7 @@
         Semester: Fall 2026
     -->
 
-    <a href="#main-content" class="skip-link"> Skip to main content </a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <header class="header">
       <div class="header-container">
@@ -56,6 +55,13 @@
       </p>
 
       <div id="availability-content" hidden>
+        <div
+          id="success-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></div>
+
         <section class="availability-card">
           <h2 id="form-heading">Add Availability</h2>
 
@@ -88,12 +94,13 @@
               </div>
             </div>
 
+            <p class="availability-help">
+              Choose a current or future date. The end time must be after the
+              start time.
+            </p>
+
             <div class="availability-actions">
-              <button
-                type="submit"
-                id="save-availability"
-                class="primary-btn"
-              >
+              <button type="submit" id="save-availability" class="primary-btn">
                 + Add Availability
               </button>
 
@@ -107,7 +114,7 @@
               </button>
             </div>
 
-            <p id="form-message" role="status"></p>
+            <p id="form-message" role="alert"></p>
           </form>
         </section>
 
@@ -116,9 +123,16 @@
 
           <p>View when your group members are available.</p>
 
+          <p id="submission-count" role="status"></p>
+
           <div id="member-summary" class="member-summary"></div>
 
-          <div class="availability-table-wrapper">
+          <div
+            class="availability-table-wrapper"
+            role="region"
+            aria-label="Group availability table"
+            tabindex="0"
+          >
             <table class="availability-table">
               <caption class="availability-caption">
                 Group members' availability
@@ -146,7 +160,10 @@
         <section class="availability-card">
           <h2>Suggested Meeting Times</h2>
 
-          <p>Find meeting times based on group members' availability.</p>
+          <p>
+            Compare overlapping availability to find suitable meeting times for
+            your group.
+          </p>
 
           <div id="suggestions-list" aria-live="polite"></div>
 

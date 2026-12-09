@@ -5,8 +5,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const groupDetails = document.getElementById("group-details");
   const emptyState = document.getElementById("group-empty");
   const memberDialog = document.getElementById("member-dialog");
+  const memberForm = document.getElementById("add-member-form");
+  const memberInput = document.getElementById("member-name");
+  const successMessage = document.getElementById("success-message");
 
   let selectedGroupId = new URLSearchParams(window.location.search).get("id");
+
+  // Display success feedback
+  function showSuccess(message) {
+    successMessage.textContent = message;
+  }
+
+  // Clear previous feedback
+  function clearSuccess() {
+    successMessage.textContent = "";
+  }
+
+  // Keep the URL consistent with the selected group
+  function updateGroupURL() {
+    const url = new URL(window.location.href);
+
+    if (selectedGroupId) {
+      url.searchParams.set("id", selectedGroupId);
+    } else {
+      url.searchParams.delete("id");
+    }
+
+    history.replaceState(null, "", url);
+  }
 
   // Populate group dropdown
   function populateGroups() {
@@ -26,6 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     groupSelect.value = selectedGroupId;
+
+    updateGroupURL();
     renderGroup();
   }
 
@@ -89,13 +117,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const role = createElement(
         "p",
         "",
-        member === "Sarah" ? "You" : "Group member",
+        member.toLowerCase() === "sarah" ? "You" : "Group member",
       );
 
       info.append(name, role);
       row.append(avatar, info);
 
-      if (member !== "Sarah") {
+      // Prevent removal of the current demo user
+      if (member.toLowerCase() !== "sarah") {
         const removeButton = createElement("button", "danger-btn", "Remove");
 
         removeButton.type = "button";
@@ -117,70 +146,115 @@ document.addEventListener("DOMContentLoaded", () => {
   groupSelect.addEventListener("change", () => {
     selectedGroupId = groupSelect.value;
 
-    const url = new URL(window.location.href);
-
-    if (selectedGroupId) {
-      url.searchParams.set("id", selectedGroupId);
-    } else {
-      url.searchParams.delete("id");
-    }
-
-    history.replaceState(null, "", url);
-
+    clearSuccess();
+    updateGroupURL();
     renderGroup();
   });
 
   // Open add member dialog
   document.getElementById("add-member-btn").addEventListener("click", () => {
+    clearSuccess();
+    memberForm.reset();
+    memberInput.setCustomValidity("");
     memberDialog.showModal();
   });
 
-  // Close dialog
+  // Cancel adding a member
   document.getElementById("cancel-member-btn").addEventListener("click", () => {
+    memberForm.reset();
+    memberInput.setCustomValidity("");
     memberDialog.close();
   });
 
+  // Clear validation when the user edits the input
+  memberInput.addEventListener("input", () => {
+    memberInput.setCustomValidity("");
+  });
+
   // Add new member
-  document
-    .getElementById("add-member-form")
-    .addEventListener("submit", (event) => {
-      event.preventDefault();
+  memberForm.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-      const input = document.getElementById("member-name");
-      const name = input.value.trim();
+    const name = memberInput.value.trim();
 
-      const data = loadData();
+    // Prevent empty member names
+    if (!name) {
+      memberInput.setCustomValidity("Please enter a member name.");
+      memberInput.reportValidity();
+      return;
+    }
 
-      const group = data.groups.find((group) => group.id === selectedGroupId);
+    const data = loadData();
 
-      if (!group || !name) {
-        return;
-      }
+    const group = data.groups.find((group) => group.id === selectedGroupId);
 
-      const exists = group.members.some(
-        (member) => member.toLowerCase() === name.toLowerCase(),
-      );
-
-      if (exists) {
-        alert("This member already exists.");
-        return;
-      }
-
-      group.members.push(name);
-
-      saveData(data);
-
-      event.target.reset();
+    if (!group) {
       memberDialog.close();
+      populateGroups();
+      return;
+    }
 
-      renderGroup();
-    });
+    // Prevent duplicate member names
+    const exists = group.members.some(
+      (member) => member.trim().toLowerCase() === name.toLowerCase(),
+    );
+
+    if (exists) {
+      memberInput.setCustomValidity("This member already exists in the group.");
+      memberInput.reportValidity();
+      return;
+    }
+
+    // Save the new member
+    group.members.push(name);
+    saveData(data);
+
+    memberForm.reset();
+    memberInput.setCustomValidity("");
+    memberDialog.close();
+
+    renderGroup();
+
+    // Provide success feedback
+    showSuccess(`${name} was successfully added to ${group.name}.`);
+  });
 
   // Remove group member
   function removeMember(member) {
+    // Protect the current demo user
+    if (member.toLowerCase() === "sarah") {
+      return;
+    }
+
+    clearSuccess();
+
     if (!confirm(`Remove ${member} from this group?`)) {
       return;
     }
+
+    const data = loadData();
+
+    const group = data.groups.find((group) => group.id === selectedGroupId);
+
+    if (!group || !group.members.includes(member)) {
+      return;
+    }
+
+    group.members = group.members.filter((name) => name !== member);
+
+    saveData(data);
+    renderGroup();
+
+    // Return keyboard focus to an available control
+    document.getElementById("add-member-btn").focus();
+
+    // Provide success feedback
+    showSuccess(`${member} was successfully removed from ${group.name}.`);
+  }
+
+  // Delete selected group
+  document.getElementById("delete-group-btn").addEventListener("click", () => {
+    clearSuccess();
 
     const data = loadData();
 
@@ -190,47 +264,49 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    group.members = group.members.filter((name) => name !== member);
-
-    saveData(data);
-    renderGroup();
-  }
-
-  // Delete selected group
-  document.getElementById("delete-group-btn").addEventListener("click", () => {
+    // Confirm the destructive action
     if (
       !confirm(
-        "Are you sure you want to delete this group and its associated data?",
+        `Are you sure you want to delete "${group.name}"?\n\n` +
+          "All associated meetings, tasks, availability, and polls " +
+          "will also be deleted. This action cannot be undone.",
       )
     ) {
       return;
     }
 
-    const data = loadData();
+    const deletedGroupName = group.name;
 
+    // Delete the group
     data.groups = data.groups.filter((group) => group.id !== selectedGroupId);
 
+    // Delete associated meetings
     data.meetings = data.meetings.filter(
       (meeting) => meeting.groupId !== selectedGroupId,
     );
 
+    // Delete associated tasks
     data.tasks = data.tasks.filter((task) => task.groupId !== selectedGroupId);
 
+    // Delete associated availability
     data.availability = data.availability.filter(
       (item) => item.groupId !== selectedGroupId,
     );
 
+    // Delete associated polls
     data.polls = data.polls.filter((poll) => poll.groupId !== selectedGroupId);
 
     saveData(data);
 
     selectedGroupId = "";
 
-    const url = new URL(window.location.href);
-    url.searchParams.delete("id");
-    history.replaceState(null, "", url);
-
     populateGroups();
+
+    // Return keyboard focus to the group selector
+    groupSelect.focus();
+
+    // Provide success feedback
+    showSuccess(`Group "${deletedGroupName}" was successfully deleted.`);
   });
 
   // Initialize page

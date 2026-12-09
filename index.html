@@ -19,7 +19,7 @@
         Semester: Fall 2026
     -->
 
-    <a href="#main-content" class="skip-link"> Skip to main content </a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <header class="header">
       <div class="header-container">
@@ -28,7 +28,7 @@
         <nav aria-label="Main navigation">
           <ul class="nav-links">
             <li>
-              <a href="index.html" aria-current="page"> Home </a>
+              <a href="index.html" aria-current="page">Home</a>
             </li>
             <li><a href="calendar.html">Calendar</a></li>
             <li><a href="groups.html">Groups</a></li>
@@ -44,6 +44,13 @@
         <h1>Hello, Sarah!</h1>
         <p>Organize your groups, schedule meetings, and stay connected.</p>
       </section>
+
+      <div
+        id="success-message"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+      ></div>
 
       <section class="dashboard-stats" aria-label="Dashboard summary">
         <article class="stat-card">
@@ -80,7 +87,7 @@
         <div class="section-heading">
           <h2>Upcoming Meetings</h2>
 
-          <a href="calendar.html" class="text-link"> View Calendar </a>
+          <a href="calendar.html" class="text-link">View Calendar</a>
         </div>
 
         <div id="meetings-list" class="meetings-list">
@@ -89,9 +96,9 @@
       </section>
     </main>
 
-    <dialog id="group-dialog">
+    <dialog id="group-dialog" aria-labelledby="group-dialog-title">
       <form id="create-group-form">
-        <h2>Create a New Group</h2>
+        <h2 id="group-dialog-title">Create a New Group</h2>
 
         <label for="group-name">Group Name</label>
         <input
@@ -110,9 +117,16 @@
         ></textarea>
 
         <label for="group-members">Group Members</label>
-        <input type="text" id="group-members" placeholder="Ava, John, Jack" />
+        <input
+          type="text"
+          id="group-members"
+          placeholder="Ava, John, Jack"
+          aria-describedby="members-help"
+        />
 
-        <p class="input-help">Separate member names with commas.</p>
+        <p id="members-help" class="input-help">
+          Separate member names with commas.
+        </p>
 
         <div class="dialog-actions">
           <button type="button" id="cancel-group-btn" class="secondary-btn">

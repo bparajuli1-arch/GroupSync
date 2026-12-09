@@ -1,15 +1,9 @@
-
 /*
-    Project: GroupSync
-    Feature: Scheduling Polls
-    Description: Allows group members to create scheduling polls,
-                 vote on meeting times, and view poll results.
+  Project: GroupSync
+  Feature: Scheduling Polls
 */
 
-// wait until the HTML page has finished loading
 document.addEventListener("DOMContentLoaded", () => {
-
-  // Get the HTML elements that the JavaScript will interact with
   const groupSelect = document.getElementById("groupSelect");
   const pollsList = document.getElementById("pollsList");
   const createPollBtn = document.getElementById("createPollBtn");
@@ -18,356 +12,750 @@ document.addEventListener("DOMContentLoaded", () => {
   const pollOptions = document.getElementById("pollOptions");
   const addOptionBtn = document.getElementById("addOptionBtn");
   const cancelPollBtn = document.getElementById("cancelPollBtn");
+  const pollQuestion = document.getElementById("pollQuestion");
+  const formMessage = document.getElementById("pollFormMessage");
+  const successMessage = document.getElementById("success-message");
 
-  // load the saved GroupSync data from local storage
   let data = loadData();
 
-  // make sure groups and polls exist in the data
   if (!data.groups) data.groups = [];
   if (!data.polls) data.polls = [];
 
-  // check the URL for a group ID so the correct group can be selected
+  // Remember the selected voter for each poll
+  const selectedVoters = new Map();
+
   const params = new URLSearchParams(window.location.search);
   const requestedGroupId = params.get("id");
 
-  // get the names of the members in a group
-  function getMembers(group) {
-    return (group.members || []).map(member =>
-      typeof member === "string" ? member : member.name
-    ).filter(Boolean);
+  // Display success feedback
+  function showSuccess(text) {
+    successMessage.textContent = text;
   }
 
-  // find the group currently selected in the dropdown
+  function clearSuccess() {
+    successMessage.textContent = "";
+  }
+
+  // Get current group members
+  function getMembers(group) {
+    return (group.members || [])
+      .map((member) => (typeof member === "string" ? member : member.name))
+      .filter(Boolean);
+  }
+
+  // Get selected group
   function getSelectedGroup() {
     return data.groups.find(
-      group => String(group.id) === String(groupSelect.value)
+      (group) => String(group.id) === String(groupSelect.value),
     );
   }
 
-  // save updated poll information
-  function savePollData() {
-    saveData(data);
-  }
-
-  // convert a date and time into an easier-to-read format
+  // Format dates for display
   function formatDate(date) {
-    return new Date(date).toLocaleString([], {
+    return new Date(date).toLocaleString("en-US", {
       dateStyle: "medium",
-      timeStyle: "short"
+      timeStyle: "short",
     });
   }
 
-  // fill the group dropdown with available groups
-  function setupGroups() {
-    groupSelect.innerHTML = "";
+  // Get current local date and time
+  function getLocalDateTime() {
+    const now = new Date();
 
-    data.groups.forEach(group => {
-      const option = document.createElement("option");
-      option.value = group.id;
-      option.textContent = group.name;
-      groupSelect.appendChild(option);
-    });
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    const hours = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
 
-    // select the group passed through the page URL, if available
-    if (requestedGroupId &&
-        data.groups.some(g => String(g.id) === requestedGroupId)) {
-      groupSelect.value = requestedGroupId;
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  // Keep navigation consistent with the selected group
+  function updateGroupURL() {
+    const url = new URL(window.location.href);
+    const group = getSelectedGroup();
+
+    if (group) {
+      url.searchParams.set("id", group.id);
+
+      document.getElementById("back-link").href =
+        `groups.html?id=${encodeURIComponent(group.id)}`;
+    } else {
+      url.searchParams.delete("id");
+
+      document.getElementById("back-link").href = "groups.html";
     }
 
-    // display the polls for the selected group
+    history.replaceState(null, "", url);
+  }
+
+  // Populate group dropdown
+  function setupGroups() {
+    groupSelect.replaceChildren();
+
+    if (data.groups.length === 0) {
+      groupSelect.appendChild(new Option("No groups available", ""));
+
+      groupSelect.disabled = true;
+      createPollBtn.disabled = true;
+    } else {
+      groupSelect.disabled = false;
+      createPollBtn.disabled = false;
+
+      data.groups.forEach((group) => {
+        groupSelect.appendChild(new Option(group.name, group.id));
+      });
+
+      if (
+        requestedGroupId &&
+        data.groups.some((group) => String(group.id) === requestedGroupId)
+      ) {
+        groupSelect.value = requestedGroupId;
+      }
+    }
+
+    updateGroupURL();
     renderPolls();
   }
 
-  // display all polls belonging to the selected group
+  // Check whether a member has a valid saved vote
+  function hasVote(poll, member) {
+    if (!Object.hasOwn(poll.votes, member)) {
+      return false;
+    }
+
+    const vote = poll.votes[member];
+
+    return Number.isInteger(vote) && vote >= 0 && vote < poll.options.length;
+  }
+
+  // Display polls
   function renderPolls() {
-    pollsList.innerHTML = "";
+    pollsList.replaceChildren();
 
     const group = getSelectedGroup();
 
-    // show a message if no group has been selected
     if (!group) {
-      pollsList.innerHTML =
-        '<p class="empty-polls">Create a group before making a poll.</p>';
+      pollsList.appendChild(
+        createElement(
+          "p",
+          "empty-polls",
+          "Create a group before making a poll.",
+        ),
+      );
+
       return;
     }
 
-    // only show polls connected to the selected group
     const groupPolls = data.polls.filter(
-      poll => String(poll.groupId) === String(group.id)
+      (poll) => String(poll.groupId) === String(group.id),
     );
 
-    // show a message if the group has no polls yet
     if (groupPolls.length === 0) {
-      pollsList.innerHTML =
-        '<p class="empty-polls">No polls yet. Create one to get started!</p>';
+      pollsList.appendChild(
+        createElement(
+          "p",
+          "empty-polls",
+          "No polls yet. Create one to get started!",
+        ),
+      );
+
       return;
     }
 
-    // create a card for each poll
-    groupPolls.forEach(poll => {
-      const card = document.createElement("article");
-      card.className = "poll-card";
+    groupPolls.forEach((poll) => {
+      if (!poll.votes) poll.votes = {};
 
-      // display the poll question
-      const heading = document.createElement("h2");
-      heading.textContent = poll.question;
-      card.appendChild(heading);
+      const card = createElement("article", "poll-card");
 
-      // display the group name
-      const meta = document.createElement("p");
-      meta.className = "poll-meta";
-      meta.textContent = "Group: " + group.name;
-      card.appendChild(meta);
+      const heading = createElement("h2", "", poll.question);
 
-      // create a dropdown to simulate different group members voting
+      const meta = createElement("p", "poll-meta", `Group: ${group.name}`);
+
+      card.append(heading, meta);
+
       const members = getMembers(group);
-      const voterSection = document.createElement("div");
-      voterSection.className = "voter-section";
 
-      const voterLabel = document.createElement("label");
-      voterLabel.textContent = "Demo voter: ";
-      voterSection.appendChild(voterLabel);
+      // Demo voter selection
+      const voterSection = createElement("div", "voter-section");
+
+      const voterLabel = createElement("label", "", "Demo voter");
 
       const voterSelect = document.createElement("select");
 
-      // add each group member to the voter dropdown
-      members.forEach(member => {
-        const option = document.createElement("option");
-        option.value = member;
-        option.textContent = member;
-        voterSelect.appendChild(option);
+      voterSelect.id = `voter-${poll.id}`;
+      voterLabel.htmlFor = voterSelect.id;
+
+      members.forEach((member) => {
+        voterSelect.appendChild(new Option(member, member));
       });
 
-      voterSection.appendChild(voterSelect);
+      // Restore the previously selected voter
+      const rememberedVoter = selectedVoters.get(poll.id);
+
+      if (members.includes(rememberedVoter)) {
+        voterSelect.value = rememberedVoter;
+      }
+
+      voterSection.append(voterLabel, voterSelect);
+
+      const voterHelp = createElement(
+        "p",
+        "poll-help",
+        "Select a group member to simulate their vote.",
+      );
+
+      voterSection.appendChild(voterHelp);
       card.appendChild(voterSection);
 
-      // display the available meeting times as voting options
-      const voteArea = document.createElement("div");
+      // Meeting time options
+      const voteArea = createElement("fieldset", "vote-area");
+
+      voteArea.appendChild(
+        createElement("legend", "", "Choose a meeting time"),
+      );
 
       poll.options.forEach((option, index) => {
-        const label = document.createElement("label");
-        label.className = "vote-option";
+        const label = createElement("label", "vote-option");
 
         const radio = document.createElement("input");
+
         radio.type = "radio";
-        radio.name = "vote-" + poll.id;
+        radio.name = `vote-${poll.id}`;
         radio.value = index;
 
-        // show the member's previous vote, if they already voted
-        const previousVote = poll.votes[voterSelect.value];
-        if (Number(previousVote) === index &&
-            previousVote !== undefined) {
-          radio.checked = true;
+        const optionText = createElement("span", "", formatDate(option));
+
+        // Prevent new votes for expired meeting times
+        if (new Date(option) <= new Date()) {
+          radio.disabled = true;
+          optionText.textContent += " (Past)";
         }
 
-        const optionText = document.createElement("span");
-        optionText.textContent = formatDate(option);
-
-        label.appendChild(radio);
-        label.appendChild(optionText);
+        label.append(radio, optionText);
         voteArea.appendChild(label);
       });
 
       card.appendChild(voteArea);
 
-      // create the button that submits a member's vote
-      const voteButton = document.createElement("button");
-      voteButton.className = "vote-btn";
-      voteButton.textContent = "Submit Vote";
+      const voteMessage = createElement("p", "poll-error");
 
-      // save the selected meeting time when the button is clicked
+      voteMessage.setAttribute("role", "alert");
+
+      const voteButton = createElement(
+        "button",
+        "primary-btn vote-btn",
+        "Submit Vote",
+      );
+
+      voteButton.type = "button";
+
+      // Show the selected member's previous vote
+      function updateVoterSelection() {
+        const voter = voterSelect.value;
+
+        selectedVoters.set(poll.id, voter);
+
+        const voted = hasVote(poll, voter);
+
+        voteArea.querySelectorAll("input").forEach((radio) => {
+          radio.checked = voted && Number(radio.value) === poll.votes[voter];
+        });
+
+        voteButton.textContent = voted ? "Update Vote" : "Submit Vote";
+
+        voteMessage.textContent = "";
+
+        voteButton.disabled =
+          !voter ||
+          !Array.from(voteArea.querySelectorAll("input")).some(
+            (radio) => !radio.disabled,
+          );
+      }
+
+      // Update only the voting controls, not the entire page
+      voterSelect.addEventListener("change", () => {
+        clearSuccess();
+        updateVoterSelection();
+      });
+
+      voteArea.addEventListener("change", () => {
+        voteMessage.textContent = "";
+        clearSuccess();
+      });
+
+      // Submit or update a vote
       voteButton.addEventListener("click", () => {
-        const selected = card.querySelector(
-          'input[name="vote-' + poll.id + '"]:checked'
-        );
+        clearSuccess();
+        voteMessage.textContent = "";
 
-        // make sure the member selected a meeting time
-        if (!selected) {
-          alert("Please select a meeting time first.");
-          return;
-        }
+        const selected = voteArea.querySelector("input:checked");
 
         const voter = voterSelect.value;
 
-        // make sure a demo voter is selected
-        if (!voter) {
-          alert("Please select a demo voter.");
+        if (!members.includes(voter)) {
+          voteMessage.textContent = "Please select a valid group member.";
           return;
         }
 
-        // save or update this member's vote
-        poll.votes[voter] = Number(selected.value);
-        savePollData();
+        if (!selected) {
+          voteMessage.textContent = "Please select a meeting time first.";
+          return;
+        }
 
-        // refresh the page content to show updated results
+        const selectedIndex = Number(selected.value);
+
+        // Reload data before modifying it
+        const latestData = loadData();
+
+        const latestGroup = latestData.groups.find(
+          (item) => String(item.id) === String(group.id),
+        );
+
+        const latestPoll = latestData.polls.find(
+          (item) =>
+            item.id === poll.id && String(item.groupId) === String(group.id),
+        );
+
+        if (
+          !latestGroup ||
+          !latestPoll ||
+          !getMembers(latestGroup).includes(voter)
+        ) {
+          voteMessage.textContent =
+            "This poll or member is no longer available. Refresh the page.";
+          return;
+        }
+
+        if (
+          !Number.isInteger(selectedIndex) ||
+          selectedIndex < 0 ||
+          selectedIndex >= latestPoll.options.length ||
+          new Date(latestPoll.options[selectedIndex]) <= new Date()
+        ) {
+          voteMessage.textContent = "Please choose a future meeting time.";
+          return;
+        }
+
+        if (!latestPoll.votes) latestPoll.votes = {};
+
+        const wasVoted = hasVote(latestPoll, voter);
+
+        // Avoid submitting an unchanged vote again
+        if (wasVoted && latestPoll.votes[voter] === selectedIndex) {
+          showSuccess(`${voter}'s vote is already saved.`);
+          return;
+        }
+
+        // Each member has only one vote
+        Object.defineProperty(latestPoll.votes, voter, {
+          value: selectedIndex,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
+
+        saveData(latestData);
+
+        data = latestData;
+
+        selectedVoters.set(poll.id, voter);
+
         renderPolls();
+
+        showSuccess(
+          wasVoted
+            ? `${voter}'s vote was updated successfully.`
+            : `${voter}'s vote was submitted successfully.`,
+        );
+
+        document.getElementById(`voter-${poll.id}`)?.focus();
       });
 
-      card.appendChild(voteButton);
+      card.append(voteMessage, voteButton);
 
-      // refresh the displayed vote when a different demo member is selected
-      voterSelect.addEventListener("change", () => {
-        renderPolls();
-      });
+      updateVoterSelection();
 
-      // calculate how many votes each meeting time received
-      const results = document.createElement("div");
-      results.className = "results";
+      // Count votes from current group members only
+      const votedMembers = members.filter((member) => hasVote(poll, member));
 
-      const counts = poll.options.map((option, index) =>
-        Object.values(poll.votes).filter(
-          vote => Number(vote) === index
-        ).length
+      const pendingMembers = members.filter((member) => !hasVote(poll, member));
+
+      const counts = poll.options.map(
+        (option, index) =>
+          votedMembers.filter((member) => poll.votes[member] === index).length,
       );
 
-      // calculate total votes and highest vote count
-      const totalVotes = Object.keys(poll.votes).length;
+      const totalVotes = votedMembers.length;
       const highest = Math.max(0, ...counts);
 
-      // display poll results 
-      const resultsTitle = document.createElement("h3");
-      resultsTitle.textContent = "Poll Results (" + totalVotes + " votes)";
-      results.appendChild(resultsTitle);
+      const tied =
+        highest > 0 && counts.filter((count) => count === highest).length > 1;
 
-      // create a results bar for each meeting time
+      // Display poll results
+      const results = createElement("div", "results");
+
+      const resultsTitle = createElement(
+        "h3",
+        "",
+        `Poll Results (${totalVotes} votes)`,
+      );
+
+      const participation = createElement(
+        "p",
+        "participation-count",
+        `${totalVotes} of ${members.length} members have voted.`,
+      );
+
+      results.append(resultsTitle, participation);
+
+      // Display voting participation
+      const voterSummary = createElement("div", "voter-summary");
+
+      members.forEach((member) => {
+        const voted = votedMembers.includes(member);
+
+        voterSummary.appendChild(
+          createElement(
+            "span",
+            voted ? "voter-status voted" : "voter-status",
+            `${member}: ${voted ? "Voted" : "Pending"}`,
+          ),
+        );
+      });
+
+      results.appendChild(voterSummary);
+
+      if (totalVotes === 0) {
+        results.appendChild(createElement("p", "poll-help", "No votes yet."));
+      } else if (tied) {
+        results.appendChild(
+          createElement(
+            "p",
+            "tie-message",
+            "There is currently a tie between the leading options.",
+          ),
+        );
+      }
+
+      // Display result bars
       poll.options.forEach((option, index) => {
         const count = counts[index];
 
-        // calculate percentage of votes for this option
         const percentage = totalVotes
           ? Math.round((count / totalVotes) * 100)
           : 0;
 
-        const row = document.createElement("div");
-        row.className = "result-row";
+        const row = createElement("div", "result-row");
 
-        // display the meeting time and number of votes
-        const resultLabel = document.createElement("div");
-        resultLabel.className = "result-label";
+        const resultLabel = createElement("div", "result-label");
 
-        const name = document.createElement("span");
-        name.textContent = formatDate(option);
+        const name = createElement("span", "", formatDate(option));
 
-        // highlight the option currently receiving the most votes
         if (count === highest && highest > 0) {
           name.className = "leading-option";
-          name.textContent += " (Leading)";
+
+          name.textContent += tied ? " (Tied for lead)" : " (Leading)";
         }
 
-        const votes = document.createElement("span");
-        votes.textContent = count + " votes";
+        const votes = createElement(
+          "span",
+          "",
+          `${count} ${count === 1 ? "vote" : "votes"} (${percentage}%)`,
+        );
 
-        resultLabel.appendChild(name);
-        resultLabel.appendChild(votes);
+        resultLabel.append(name, votes);
 
-        // create the visual results bar
-        const bar = document.createElement("div");
-        bar.className = "result-bar";
+        const bar = createElement("div", "result-bar");
 
-        const fill = document.createElement("div");
-        fill.className = "result-fill";
-        fill.style.width = percentage + "%";
+        // The visible text already describes the result
+        bar.setAttribute("aria-hidden", "true");
+
+        const fill = createElement("div", "result-fill");
+
+        fill.style.width = `${percentage}%`;
 
         bar.appendChild(fill);
-        row.appendChild(resultLabel);
-        row.appendChild(bar);
+
+        row.append(resultLabel, bar);
         results.appendChild(row);
       });
 
-      // add the completed results to the poll card
+      if (pendingMembers.length > 0) {
+        results.appendChild(
+          createElement(
+            "p",
+            "poll-help",
+            `Waiting for: ${pendingMembers.join(", ")}`,
+          ),
+        );
+      } else if (members.length > 0) {
+        results.appendChild(
+          createElement("p", "all-voted", "All group members have voted."),
+        );
+      }
+
       card.appendChild(results);
+
+      // Poll actions
+      const actions = createElement("div", "poll-actions");
+
+      const calendarLink = createElement("a", "secondary-btn", "Open Calendar");
+
+      calendarLink.href = "calendar.html";
+
+      const deleteButton = createElement("button", "danger-btn", "Delete Poll");
+
+      deleteButton.type = "button";
+
+      deleteButton.setAttribute("aria-label", `Delete poll: ${poll.question}`);
+
+      deleteButton.addEventListener("click", () => {
+        deletePoll(poll);
+      });
+
+      actions.append(calendarLink, deleteButton);
+
+      card.appendChild(actions);
       pollsList.appendChild(card);
     });
   }
 
-  // open the create-poll dialog when the button is clicked
-  createPollBtn.addEventListener("click", () => {
-    if (!getSelectedGroup()) {
-      alert("Please create or select a group first.");
+  // Delete a poll
+  function deletePoll(poll) {
+    clearSuccess();
+
+    if (
+      !confirm(
+        `Delete "${poll.question}" and all its votes?\n\n` +
+          "This action cannot be undone.",
+      )
+    ) {
       return;
     }
 
-    // clear the form and add two starting meeting options
+    const latestData = loadData();
+
+    latestData.polls = latestData.polls.filter(
+      (item) =>
+        !(item.id === poll.id && String(item.groupId) === String(poll.groupId)),
+    );
+
+    saveData(latestData);
+
+    data = latestData;
+
+    selectedVoters.delete(poll.id);
+
+    renderPolls();
+
+    showSuccess(`Poll "${poll.question}" was successfully deleted.`);
+
+    createPollBtn.focus();
+  }
+
+  // Update option labels after adding or removing options
+  function updateOptionLabels() {
+    const rows = pollOptions.querySelectorAll(".poll-option-row");
+
+    rows.forEach((row, index) => {
+      const input = row.querySelector("input");
+      const label = row.querySelector("label");
+      const removeButton = row.querySelector("button");
+
+      input.id = `poll-option-${index + 1}`;
+
+      label.htmlFor = input.id;
+      label.textContent = `Meeting option ${index + 1}`;
+
+      removeButton.hidden = rows.length <= 2;
+
+      removeButton.setAttribute(
+        "aria-label",
+        `Remove meeting option ${index + 1}`,
+      );
+    });
+  }
+
+  // Add a meeting option input
+  function addOptionInput() {
+    const row = createElement("div", "poll-option-row");
+
+    const label = document.createElement("label");
+
+    const input = document.createElement("input");
+
+    input.type = "datetime-local";
+    input.className = "poll-option";
+    input.required = true;
+    input.min = getLocalDateTime();
+
+    const removeButton = createElement(
+      "button",
+      "secondary-btn remove-option-btn",
+      "Remove Option",
+    );
+
+    removeButton.type = "button";
+
+    removeButton.addEventListener("click", () => {
+      if (pollOptions.children.length <= 2) {
+        return;
+      }
+
+      row.remove();
+
+      updateOptionLabels();
+
+      formMessage.textContent = "";
+
+      addOptionBtn.focus();
+    });
+
+    row.append(label, input, removeButton);
+
+    pollOptions.appendChild(row);
+
+    updateOptionLabels();
+
+    return input;
+  }
+
+  // Open create poll dialog
+  createPollBtn.addEventListener("click", () => {
+    if (!getSelectedGroup()) return;
+
+    clearSuccess();
+
     pollForm.reset();
-    pollOptions.innerHTML = "";
+    formMessage.textContent = "";
+    pollOptions.replaceChildren();
 
     addOptionInput();
     addOptionInput();
 
     pollDialog.showModal();
+
+    pollQuestion.focus();
   });
 
-  // add a new date and time input to the poll form
-  function addOptionInput() {
-    const input = document.createElement("input");
-    input.type = "datetime-local";
-    input.className = "poll-option";
-    input.required = true;
-
-    pollOptions.appendChild(input);
-  }
-
-  // allow users to add more meeting time options
+  // Add another meeting option
   addOptionBtn.addEventListener("click", () => {
-    addOptionInput();
+    const input = addOptionInput();
+
+    formMessage.textContent = "";
+
+    input.focus();
   });
 
-  // close dialog when the cancel button is clicked
+  // Clear errors when form values change
+  pollForm.addEventListener("input", () => {
+    formMessage.textContent = "";
+  });
+
+  // Cancel poll creation
   cancelPollBtn.addEventListener("click", () => {
     pollDialog.close();
   });
 
-  // handle the creation of a new scheduling poll
-  pollForm.addEventListener("submit", event => {
+  // Reset form whenever the dialog closes
+  pollDialog.addEventListener("close", () => {
+    pollForm.reset();
+
+    formMessage.textContent = "";
+
+    pollOptions.replaceChildren();
+  });
+
+  // Create a new scheduling poll
+  pollForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
+    formMessage.textContent = "";
+
     const group = getSelectedGroup();
-    const question = document.getElementById("pollQuestion").value.trim();
 
-    // collect all meeting times entered in the form
+    const question = pollQuestion.value.trim();
+
     const options = Array.from(
-      pollOptions.querySelectorAll(".poll-option")
-    ).map(input => input.value);
+      pollOptions.querySelectorAll(".poll-option"),
+    ).map((input) => input.value);
 
-    // check that the question and meeting options are filled in
-    if (!question || options.length < 2 || options.some(option => !option)) {
-      alert("Please enter a question and at least two meeting options.");
+    if (!group) {
+      formMessage.textContent = "Please select a group.";
       return;
     }
 
-    // make sure all entered dates and times are valid
-    if (options.some(option => Number.isNaN(Date.parse(option)))) {
-      alert("Please enter valid meeting dates and times.");
+    if (!question) {
+      formMessage.textContent = "Please enter a poll question.";
+      pollQuestion.focus();
       return;
     }
 
-    // prevent duplicate meeting times
+    if (options.length < 2 || options.some((option) => !option)) {
+      formMessage.textContent = "Please enter at least two meeting options.";
+      return;
+    }
+
+    if (options.some((option) => Number.isNaN(Date.parse(option)))) {
+      formMessage.textContent = "Please enter valid meeting dates and times.";
+      return;
+    }
+
+    if (options.some((option) => new Date(option) <= new Date())) {
+      formMessage.textContent = "All meeting options must be in the future.";
+      return;
+    }
+
     if (new Set(options).size !== options.length) {
-      alert("Please choose different dates and times for each option.");
+      formMessage.textContent =
+        "Please choose different dates and times for each option.";
       return;
     }
 
-    // create new poll object
+    const latestData = loadData();
+
+    if (
+      !latestData.groups.some((item) => String(item.id) === String(group.id))
+    ) {
+      formMessage.textContent =
+        "This group no longer exists. Refresh the page.";
+      return;
+    }
+
+    // Preserve the existing poll data structure
     const poll = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       groupId: group.id,
       question: question,
-      options: options,
-      votes: {}
+      options: options.sort(),
+      votes: {},
     };
 
-    // add new poll to the saved data
-    data.polls.push(poll);
-    savePollData();
+    latestData.polls.push(poll);
 
-    // close the dialog and refresh poll list
+    saveData(latestData);
+
+    data = latestData;
+
     pollDialog.close();
+
+    renderPolls();
+
+    showSuccess(`Poll "${question}" was created successfully.`);
+  });
+
+  // Change selected group
+  groupSelect.addEventListener("change", () => {
+    clearSuccess();
+
+    data = loadData();
+
+    updateGroupURL();
     renderPolls();
   });
 
-  // update the displayed polls when a different group is selected
-  groupSelect.addEventListener("change", renderPolls);
-
-  // load the groups and display their polls when page opens
+  // Initialize page
   setupGroups();
 });
